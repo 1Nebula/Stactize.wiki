@@ -19,8 +19,8 @@ An orchestrator can be any application that can receive and send messages via th
 
 ```mermaid
 architecture-beta
-    service azureMarketplace(logos:azure)[Azure Marketplace]
-    service awsMarketplace(logos:aws)[AWS Marketplace]
+    service azureMarketplace(internet)[Azure Marketplace]
+    service awsMarketplace(internet)[AWS Marketplace]
 
     service stactize(internet)[Stactize]
 
@@ -87,7 +87,8 @@ This is called an `Orchestration Result Model` and is compiled from values recei
 
 # Example Orchestrators
 This repository contains example orchestrators:
-1. [Durable Function Orchestrator Example (Azure)](DurableFunctionOrchestratorExample)
+1. [Durable Function Orchestrator Example (Azure)](ExampleOrchestrators/DurableFunctionOrchestratorExample)
+2. [Multi-Marketplace Orchestrator Example (Azure and AWS)](ExampleOrchestrators/MultiMarketplaceFunctionOrchestrator.md)
 
 
 ## Testing your orchestrator
