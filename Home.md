@@ -137,22 +137,37 @@ Run the app locally and use a tool such as [Service Bus Explorer](https://github
 > Note: The comments explaining fields will need to be removed in order for the orchestrator to process the message above as valid json.
 
 ### End-to-end Testing
+
 Once local testing is complete, you can test the entire integration between the Azure Marketplace, Stactize and your orchestrator. To do this, ensure the following prerequisites have been completed:
 
-#### Prerequisites
+#### Azure Marketplace Prerequisites
 1. A SaaS offer setup in the Microsoft Partner Center
 2. Your SaaS application set up in Stactize
 3. Technical configuration setup correctly in the Microsoft Partner Center
 4. The SaaS offer at least in Preview
 5. Your Orchestrator Ingress and Egress queues setup correctly based on the Stactize Orchestrator Configuration for your application
- 
-> Note:  We recommend creating a zero-cost private plan that is only visible to members of your company for testing purposes.
+
+> Note:  For Azure offers, we recommend creating a zero-cost private plan that is only visible to members of your company for testing purposes.
+
+#### AWS Marketplace Prerequisites
+1. Your SaaS application set up in Stactize with AWS marketplace enabled
+2. A SaaS product set up in the Marketplace Management Portal and in the Staging state
+3. Product SNS Queues setup and connected to Stactize
+
+> Note: 
+> For AWS products, dimensions will have minimal pricing applied (e.g. $0.01) while the product is still in the staging state. The integration can be tested while the product is in the staging state. The dimension pricing will then be required to be set before the product is taken live. 
+>
+> AWS has no concept of 'Preview' applications, so the 'Preview' queues will not be used for AWS applications
+>
+> The AWS marketplace does not support immediate cancellation of subscriptions. 
+> If a customer cancels their subscription, the cancellation event will only be raised at the end of the billing period. The cancellation can be initiated earlier by sending a [support request to AWS](https://www.youtube.com/watch?v=eQpadPl0ROs). 
 
 You can then configure your Orchestrator to use the ingress and egress queues specified by the `Orchestrator Configuration` found in the Stactize portal. If your Orchestrator is deployed to Azure, ensure the *ingressServiceBusConnectionString*, *ingressQueueName*, *egressServiceBusConnectionString* and *egressQueueName* [application settings](https://docs.microsoft.com/en-us/azure/azure-functions/functions-how-to-use-azure-function-app-settings?tabs=portal#settings) have been setup in the Portal.
 
 With the prerequisites completed, you can then search for your application in the Marketplace and purchase it. Stactize should send a "Create" message to your application's `Ingress Queue`. If you purchase a "Preview" offer, the message will be sent to the "Preview" queue, otherwise it will be sent to the "Production" queue. The subscription can then be updated and cancelled to test the other events. If you subscribe to a non-zero cost plan, you will not be charged for the subscription if you cancel it before 24 hours for a monthly billed plan or 14 days for a yearly billed plan.
 
 Durable Functions deployed into Azure can be monitored by using the [Durable Functions Monitor](https://marketplace.visualstudio.com/items?itemName=DurableFunctionsMonitor.durablefunctionsmonitor) Visual Studio Code extension.
+
 
 ---
 

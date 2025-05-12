@@ -4,7 +4,9 @@
 AWS uses 'entitlements' to grant access to features of your application. Depending on how they're set up, they can act as a plan that grants broad access to features or as individual features. They can also be used as dimensions to charge metered usage against. We have passed these entitlements through to the orchestrator as we receive them from AWS in order to allow you the most flexible product setup.
 
 ## Notes
-- AWS has no concept of suspend and reinstate.
+- AWS has no concept of suspend and reinstate, so these events will not need to be implemented.
+
+- Unlike Azure, AWS has no concept of 'Preview' applications, so `Preview` queues will not be used for AWS applications.
 
 - Unlike the Azure marketplace, a single AWS Account can only subscribe to a single instance of your application. If a subscription is cancelled, the same subscription Id will be used if the user subscribes again.
 
