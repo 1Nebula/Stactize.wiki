@@ -120,6 +120,5 @@ When developing locally, the `local.settings.json` must be updated to point to y
 - egressQueueName
 - egressQueueConnectionString
 
-`App Settings` in Azure Portal
-Key Vault Reference
-https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references?tabs=azure-cli
+When deploying to a Function App, the `App Settings` [in the Azure Portal](https://learn.microsoft.com/en-us/azure/app-service/configure-common?tabs=portal) must be updated to use the values found in the Orchestration section of your application in the Stactize portal.
+For more secure storing of these settings, we recommend storing the `ingressQueueConnectionString` and `egressQueueConnectionString` inside a Key Vault and use [Key Vault references](https://learn.microsoft.com/en-us/azure/app-service/app-service-key-vault-references?tabs=azure-cli) to provide the values in the App Settings.
