@@ -6,11 +6,11 @@ At the moment, the only orchestrator example that has been created is the Durabl
 ## What is an Orchestrator?
 An orchestrator is required to receive these messages, take any action required to fulfil the Event (such as updating a configuration or spinning up a new resource), and finally respond to Stactize via a service bus message posted to the Egress queue.
 
-Stactize will enqueue messages to your Ingress queue whenever a subscriber takes an action from the Azure marketplace. The message contains a JSON-formatted string that contains the information required to fulfil any action. These actions contain an Event parameter, which describes an action a user has taken:
+Stactize will enqueue messages to your Ingress queue whenever a subscriber takes an action from a marketplace. The message contains a JSON-formatted string that contains the information required to fulfil any action. These actions contain an Event parameter, which describes an action a user has taken:
 | Event     | Description                                               |
 | --        | --                                                        | 
 | Create    | User has signed up to your product via the marketplace    |
-| Update    | User has changed their plan or the number of seats        | 
+| Update    | User has made a change to their subscription e.g. plan or the number of seats        | 
 | Suspend   | User has failed to pay for the billing term or some billing error has occurred              | 
 | Reinstate | User has resolved their billing issues                    | 
 | Delete    | User has cancelled their subscription                     | 
@@ -26,7 +26,7 @@ architecture-beta
 
     group servicebus[ServiceBus]
 
-    service ingressQueue(server)[Ingresss Queue] in servicebus
+    service ingressQueue(server)[Ingress Queue] in servicebus
     service egressQueue(server)[Egress Queue] in servicebus
 
     service orchestrator(server)[Orchestrator]
@@ -98,47 +98,14 @@ This repository contains example orchestrators:
 Stactize does not currently support enqueueing test messages. To test your orchestration locally, create a Service Bus Namespace in your Azure account via the Azure Portal with two queues, named `ingressTest` and `egressTest`. The default queue configuration is acceptable. 
 [Find the connection](https://azurelessons.com/azure-service-bus-connection-string/) string for the Service Bus by navigating to the Shared Access Policies section in the Service Bus Namespace in the Azure Portal. Update the `local.settings.json` and set both the `ingressServiceBusConnectionString` and `egressServiceBusConnectionString` connection strings to the connection string. Set the `ingressQueueName` property to `ingressTest` and the `egressQueueName` to `egressTest`. 
 
-Run the app locally and use a tool such as [Service Bus Explorer](https://github.com/paolosalvatori/ServiceBusExplorer) to manually add test messages to the queue. Below is an example of a 'Create' event that should be sent to the `ingressTest` queue:
-
-```
-{
-  "ActionDetails" : //See section 3.1. Action Details
-  {
-    "AutoRenew" : "True",
-    "IsFreeTrial" : "False",
-    "BillingTerm" : "B1M"
-  },
-  "ApplicationId": "b48463a8-1811-4c23-9f75-a6825c29f71c", //Id of Application in Stactize
-  "OperationId": "a1a644f5-efdf-43f3-b98e-01c5b55a6a98", //Id of the Operation
-  "TenantId": "bd622fe3-ea28-42e9-ad12-56b5be8536c1", //Id of the Tenant requesting the action
-  "SubscriptionId": "7d8e2ac6-80ce-4568-8063-a862081701e1", //Id of the Subscription requesting the action
-  "PlanId": "planId", //Id of the plan chosen by the subscriber
-  "Event": "Create",
-  "UserFields": [
-    {
-      "Name": "FirstName",
-      "Value": "Robert"
-    },
-    {
-      "Name": "LastName",
-      "Value": "Tables"
-    },
-    {
-      "Name": "Email",
-      "Value": "signup@email.com"
-    },
-    {
-      "Name": "PreferredContactEmail",
-      "Value": ""
-    }
-  ]
-}
-```
-> Note: The comments explaining fields will need to be removed in order for the orchestrator to process the message above as valid json.
+Run the app locally and use a tool such as [Service Bus Explorer](https://github.com/paolosalvatori/ServiceBusExplorer) to manually add test messages to the queue.
+You can find examples of JSON payloads to use at: 
+- [Azure Examples](./AzureExampleActions.md)
+- [AWS Examples](./AWSExampleActions.md)
 
 ### End-to-end Testing
 
-Once local testing is complete, you can test the entire integration between the Azure Marketplace, Stactize and your orchestrator. To do this, ensure the following prerequisites have been completed:
+Once local testing is complete, you can test the entire integration between the marketplace, Stactize and your orchestrator. To do this, ensure the following prerequisites have been completed:
 
 #### Azure Marketplace Prerequisites
 1. A SaaS offer setup in the Microsoft Partner Center
