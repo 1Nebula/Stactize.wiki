@@ -91,7 +91,7 @@ The function method can be converted to non-static and async without issues if r
     }
 ```
 ```csharp
-    //Non-static, Asyncronous 
+    //Non-static, Asynchronous 
     public class AwsCreateFunction
     {
         private readonly IMyService _myService
