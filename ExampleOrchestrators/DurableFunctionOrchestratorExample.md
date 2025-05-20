@@ -51,7 +51,7 @@ The Durable Function Orchestrator requires four parameters to be defined:
 | egressServiceBusConnectionString  | The connection string to the Egress Service bus that Stactize will read orchestration results from. Stactize exposes a write-only connection string.              | 
 | egressQueueName                   | The name of the queue that Stactize will read the orchestration result from                                                                                       | 
 
-When running locally, you can update the `local.appsettings.json` file to configure these values. See the [Local Testing Section](#4-testing-your-orchestrator) for more information about what values to use for the configurations. To protect connection strings, the `local.appsettings.json` will not be bundled with the app when building with the Release configuration.
+When running locally, you can update the `local.appsettings.json` file to configure these values. See the [Local Testing Section](https://github.com/1Nebula/Stactize/wiki#local-testing) for more information about what values to use for the configurations. To protect connection strings, the `local.appsettings.json` will not be bundled with the app when building with the Release configuration.
 
 When deployed to Azure, the function will pull the configuration from the Application Settings setup in the Azure Portal.
 ![AzurePortalConfig](https://github.com/user-attachments/assets/4fa13caf-3413-4924-be2a-104229678513)
