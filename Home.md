@@ -87,8 +87,8 @@ This is called an `Orchestration Result Model` and is compiled from values recei
 
 # Example Orchestrators
 This repository contains example orchestrators:
-1. [Durable Function Orchestrator Example (Azure)](ExampleOrchestrators/DurableFunctionOrchestratorExample)
-2. [Multi-Marketplace Orchestrator Example (Azure and AWS)](ExampleOrchestrators/MultiMarketplaceFunctionOrchestrator.md)
+1. [Durable Function Orchestrator Example (Azure)](DurableFunctionOrchestratorExample)
+2. [Multi-Marketplace Orchestrator Example (Azure and AWS)](MultiMarketplaceFunctionOrchestrator)
 
 
 ## Testing your orchestrator
