@@ -44,7 +44,7 @@ AWS uses 'entitlements' to grant access to features of your application. Dependi
     }
   ],
   "ActionDetails" : {
-    "IsFreeTrial" : false
+    "IsFreeTrial" : "false"
   },
   "Entitlements" : [
     {
