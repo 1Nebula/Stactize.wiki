@@ -48,8 +48,8 @@ Respond[CompleteOrchestratorAction] --> End
 Events occurring from each marketplace produce actions with different formats. To know which marketplace is the origin and which type to deserialize the message to, a discriminator has been provided: `OriginatingMarketplace`. This is a string value (e.g. "Azure" or "AWS") that can be used to determine which marketplace generated the message, and therefore the message format. 
 
 For examples of messages, see the example actions:
-- [Example Azure Actions](../AzureExampleActions.md)
-- [Example AWS Actions](../AWSExampleActions.md)
+- [Example Azure Actions](AzureExampleActions)
+- [Example AWS Actions](AWSExampleActions)
 
 The example contains a `OrchestrationActionModelConverter` class that is registered as a default JSON converter in the `Program.cs`. This uses the discriminator to deserialize the abstract `OrchestrationActionBaseModel` into a concrete marketplace-specific class (i.e. `AzureOrchestrationActionModel` or `AwsOrchestrationActionModel`).
 
