@@ -92,7 +92,7 @@ This repository contains example orchestrators:
 
 
 ## Testing your orchestrator
-![img](Images/ExampleOrchestratorReccomendedEnv.png)
+![ExampleOrchestratorReccomendedEnv](https://github.com/user-attachments/assets/3abb55a3-7124-49f2-b83c-3a8e8dcb5886)
 
 ### Local testing
 Stactize does not currently support enqueueing test messages. To test your orchestration locally, create a Service Bus Namespace in your Azure account via the Azure Portal with two queues, named `ingressTest` and `egressTest`. The default queue configuration is acceptable. 
