@@ -100,8 +100,8 @@ Stactize does not currently support enqueueing test messages. To test your orche
 
 Run the app locally and use a tool such as [Service Bus Explorer](https://github.com/paolosalvatori/ServiceBusExplorer) to manually add test messages to the queue.
 You can find examples of JSON payloads to use at: 
-- [Azure Examples](./AzureExampleActions.md)
-- [AWS Examples](./AWSExampleActions.md)
+- [Azure Examples](AzureExampleActions)
+- [AWS Examples](AWSExampleActions)
 
 ### End-to-end Testing
 
