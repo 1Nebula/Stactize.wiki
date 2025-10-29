@@ -88,7 +88,7 @@ This is called an `Orchestration Result Model` and is compiled from values recei
 # Example Orchestrators
 This repository contains example orchestrators:
 1. [Durable Function Orchestrator Example (Azure)](DurableFunctionOrchestratorExample)
-2. [Multi-Marketplace Orchestrator Example (Azure and AWS)](MultiMarketplaceFunctionOrchestrator)
+2. [Multi-Marketplace Orchestrator Example (Azure, AWS and Stripe)](MultiMarketplaceFunctionOrchestrator)
 
 
 ## Testing your orchestrator
@@ -100,34 +100,13 @@ Stactize does not currently support enqueueing test messages. To test your orche
 
 Run the app locally and use a tool such as [Service Bus Explorer](https://github.com/paolosalvatori/ServiceBusExplorer) to manually add test messages to the queue.
 You can find examples of JSON payloads to use at: 
-- [Azure Examples](AzureExampleActions)
-- [AWS Examples](AWSExampleActions)
+- [Azure Examples](../Marketplaces#example-azure-events)
+- [AWS Examples](../Marketplaces#example-aws-events)
+- [Stripe Examples](../Marketplaces#example-stripe-events)
 
 ### End-to-end Testing
 
-Once local testing is complete, you can test the entire integration between the marketplace, Stactize and your orchestrator. To do this, ensure the following prerequisites have been completed:
-
-#### Azure Marketplace Prerequisites
-1. A SaaS offer setup in the Microsoft Partner Center
-2. Your SaaS application set up in Stactize
-3. Technical configuration setup correctly in the Microsoft Partner Center
-4. The SaaS offer at least in Preview
-5. Your Orchestrator Ingress and Egress queues setup correctly based on the Stactize Orchestrator Configuration for your application
-
-> Note:  For Azure offers, we recommend creating a zero-cost private plan that is only visible to members of your company for testing purposes.
-
-#### AWS Marketplace Prerequisites
-1. Your SaaS application set up in Stactize with AWS marketplace enabled
-2. A SaaS product set up in the Marketplace Management Portal and in the Staging state
-3. Product SNS Queues setup and connected to Stactize
-
-> Note: 
-> For AWS products, dimensions will have minimal pricing applied (e.g. $0.01) while the product is still in the staging state. The integration can be tested while the product is in the staging state. The dimension pricing will then be required to be set before the product is taken live. 
->
-> AWS has no concept of 'Preview' applications, so the 'Preview' queues will not be used for AWS applications
->
-> The AWS marketplace does not support immediate cancellation of subscriptions. 
-> If a customer cancels their subscription, the cancellation event will only be raised at the end of the billing period. The cancellation can be initiated earlier by sending a [support request to AWS](https://www.youtube.com/watch?v=eQpadPl0ROs). 
+Once local testing is complete, you can test the entire integration between the marketplace, Stactize and your orchestrator. To do this, ensure the prerequisites for the marketplace you wish to test are completed. You can find the prerequisites on the [Marketplaces](Marketplaces) page.
 
 You can then configure your Orchestrator to use the ingress and egress queues specified by the `Orchestrator Configuration` found in the Stactize portal. If your Orchestrator is deployed to Azure, ensure the *ingressServiceBusConnectionString*, *ingressQueueName*, *egressServiceBusConnectionString* and *egressQueueName* [application settings](https://docs.microsoft.com/en-us/azure/azure-functions/functions-how-to-use-azure-function-app-settings?tabs=portal#settings) have been setup in the Portal.
 
