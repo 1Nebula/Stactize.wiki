@@ -16,32 +16,33 @@ flowchart LR
 Start --> IngressQueueOrchestratorTrigger
 IngressQueueOrchestratorTrigger --> RunOrchestrator{RunOrchestrator}
 
-RunOrchestrator -- AWS --> AwsCreate
-AwsCreate --> Respond
-
-RunOrchestrator -- AWS --> AwsUpdate
-AwsUpdate --> Respond
-
-RunOrchestrator -- AWS --> AwsDelete
-AwsDelete --> Respond
-
-RunOrchestrator -- Azure --> AzureCreate
-AzureCreate --> Respond
-
-RunOrchestrator -- Azure --> AzureUpdate
-AzureUpdate --> Respond
-
-RunOrchestrator -- Azure --> AzureSuspend
-AzureSuspend --> Respond
-
-RunOrchestrator -- Azure --> AzureReinstate
-AzureReinstate --> Respond
-
-RunOrchestrator -- Azure --> AzureDelete
-AzureDelete --> Respond
+subgraph AWS
+    direction LR
+    AwsCreate
+    AwsUpdate
+    AwsDelete
+end
+subgraph Azure
+    direction LR
+    AzureCreate
+    AzureUpdate
+    AzureSuspend
+    AzureReinstate
+    AzureDelete
+end
+subgraph Stripe
+    direction LR
+    StripeCreate
+    StripeUpdate
+    StripeSuspend
+    StripeReinstate
+    StripeDelete
+end
+RunOrchestrator --Aws--> AWS --> Respond
+RunOrchestrator --Azure--> Azure --> Respond
+RunOrchestrator --Stripe--> Stripe --> Respond
 
 Respond[CompleteOrchestratorAction] --> End
-
 ```
 
 ### 2.1. Discriminator
@@ -50,8 +51,9 @@ Events occurring from each marketplace produce actions with different formats. T
 For examples of messages, see the example actions:
 - [Example Azure Actions](AzureExampleActions)
 - [Example AWS Actions](AWSExampleActions)
+- [Example Stripe Actions](StripeExampleActions)
 
-The example contains a `OrchestrationActionModelConverter` class that is registered as a default JSON converter in the `Program.cs`. This uses the discriminator to deserialize the abstract `OrchestrationActionBaseModel` into a concrete marketplace-specific class (i.e. `AzureOrchestrationActionModel` or `AwsOrchestrationActionModel`).
+The example contains a `OrchestrationActionModelConverter` class that is registered as a default JSON converter in the `Program.cs`. This uses the discriminator to deserialize the abstract `OrchestrationActionBaseModel` into a concrete marketplace-specific class (i.e. `AzureOrchestrationActionModel` or `AwsOrchestrationActionModel`, etc.).
 
 ### 2.2. Orchestration actions
 The `RunOrchestrator` function determines which durable action to invoke based on the `OriginatingMarketplace` discriminator and the `Action` field on the action model. 
@@ -67,6 +69,12 @@ Azure/
 ├─ AzureSuspendFunction.cs
 ├─ AzureReinstateFunction.cs
 ├─ AzureDeleteFunction.cs
+Stripe/
+├─ StripeCreateFunction.cs
+├─ StripeUpdateFunction.cs
+├─ StripeSuspendFunction.cs
+├─ StripeReinstateFunction.cs
+├─ StripeDeleteFunction.cs
 ```
 
 Every orchestration action returns an `OrchestratioActionResultModel`. This captures whether orchestration was successful or not and, if successful, the login URL to send to the user. This result will be send back to Stactize on the egress queue by calling the `CompleteOrchestratorAction` activity. Result model `ApplicationId`, `OperationId`, `SubscriptionId` and `TenantId` fields must match the values from the incoming action model.  There are helper extension methods on the `OrchestrationActionBaseModel` to easily create valid result models: `CreateSuccessResult()` and `CreateFailedResult()`
