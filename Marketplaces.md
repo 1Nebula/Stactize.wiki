@@ -19,6 +19,66 @@ Additional details will appear in the `ActionDetails`, depending on the event.
 
 > Note:  For Azure offers, we recommend creating a zero-cost private plan that is only visible to members of your company for testing purposes.
 
+### Azure Action Details
+Each action type can come with more information that is specific to the action. This is stored as a dictionary of Key/Value strings in the `ActionDetails` property of the `OrchestrationActionModel`. If there are no actions, this property will be `null`.
+
+> Note: The `ActionDetails` dictionary values are always strings and must be parsed into their expected types.
+
+#### Create Action Details
+When handling the Create action, the following keys could appear in the `ActionDetails` dictionary:
+- AutoRenew - A boolean describing whether the subscription has auto renew enabled. If this is false, the Subscription will be cancelled at the end of the billing period.
+- IsFreeTrial - A boolean describing whether the subscription is in free trial. If this is true, Billing for this subscription will only start on the following billing period.
+- Quantity - If the offer has been configured to use seat-based billing, this integer will describe the number of seats the purchaser has selected for this subscription. This key _will not appear_ in the dictionary if the offer is not configured for seat-based billing.
+- BillingTerm - A string describing how often the subscription is renewed. Examples: `B1M` = Monthly, `B1Y` = Yearly, `B2Y` = Every 2 Years, `B3Y` = Every 3 Years
+
+*Example:*
+```
+"ActionDetails": 
+{
+    "AutoRenew" : "True",
+    "IsFreeTrial" : "False",
+    "Quantity": "10",
+    "BillingTerm" : "B1M"
+}
+``` 
+
+#### Update Action Details
+When handling the Update action, the following keys could appear in the `ActionDetails` dictionary:
+- NewQuantity - If the offer has been configured to use seat-based billing, this integer will describe the number of seats the purchaser has selected when updating their subscription.
+- BillingTerm - A string describing how often the subscription is renewed. Examples: `B1M` = Monthly, `B1Y` = Yearly, `B2Y` = Every 2 Years, `B3Y` = Every 3 Years
+
+> Note: Plan changes and quantity changes must both be taken into account when handling an update action.
+
+*Example:*
+```
+"ActionDetails": 
+{
+    "NewQuantity": "25",
+    "BillingTerm" : "B1M"
+}
+```
+#### Seat-based billing
+If your offer has been setup to use seat-based billing, Stactize will send the number of elected seats in the `ActionDetails` property of the `OrchestrationActionModel`. 
+
+When receiving a `Create` action, the number of seats can be retrieved from the `Quantity` key in the `ActionDetails` dictionary. See the `Action Details` section for an example of this dictionary.
+```
+if (OrchestrationActionModel.ActionDetails.ContainsKey("Quantity"))
+{
+    int.TryParse(OrchestrationActionModel.ActionDetails["Quantity"], out var numberOfSeats); 
+    //Set the number of seats in your application
+}
+```
+
+A user can change the number of seats. When this happens, the `Update` action will have an `ActionDetails` dictionary with a `NewQuantity` key.
+```
+if (OrchestrationActionModel.ActionDetails.ContainsKey("NewQuantity"))
+{
+    int.TryParse(OrchestrationActionModel.ActionDetails["NewQuantity"], out var newNumberOfSeats); 
+    //Update the number of seats in your application to the new value
+}
+```
+
+
 ## Example Azure Events
 
 ### Create
@@ -426,7 +486,7 @@ The reason will appear in the `SuspendReason` action detail.
 
 - Custom fields configured for a payment link/pricing table in the Stripe dashboard appear in the `CustomStripeFields` list. If no custom fields are configured, this list will be `null`.
 
-- The `UserFields` will always contain the user email. Due to limitations from the Stripe checkout, we cannot guarantee that a user name field is populated.???
+- The `UserFields` will always contain the user email. Due to limitations from the Stripe checkout, we cannot guarantee that the first name and last name fields are populated.
 
 - The `TenantId` field stores the Stripe Customer ID. This can be used to correlate different subscriptions with the same customer.
 
