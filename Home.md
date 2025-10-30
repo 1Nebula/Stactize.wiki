@@ -56,19 +56,22 @@ Stactize sends various emails after actions have been consumed and returned to t
 ## Ingress Queue data
 The data sent to the Ingress queue is a JSON formatted string. In the examples, this is called an `Orchestration Action Model`
 
-|Field Name             | Description |
-| --                    | --          |
-|OriginatingMarketplace | Identifier for the marketplace which initiated the action|
-|ApplicationId          | The Id of the Stactize Application the event is occurring for|
-|OperationId            | A unique Id of the operation that is initiated |
-|TenantId               | The Id of the tenant that initiated the operation. This is equivalent to the Azure Tenant Id or the AWS Account Id|
-|SubscriptionId         | The Id of the subscription the action is taking place for |
-|Event                  | The event that is taking place |
-|UserFields             | Data the user entered when completing the signup form. These fields are configured in the Stactize portal|
-|PlanId                 | The Id of the plan the user is signing up for. Only appears for Azure subscriptions |
-|ActionDetails          | Additional details about the current action that is taking place |
-|ProductCode            | The Id of the product the user is subscribed to. Only appears for AWS subscriptions|
-|OfferIdentifier        |The Id of the private offer the user is subscribed to. Only appears for AWS subscriptions. Null if not a private offer subscription|
+|Field Name             | Description | Applicable Marketplaces |
+| --                    | --          |--                       |
+|OriginatingMarketplace | Identifier for the marketplace which initiated the action                                                                           | All    |
+|ApplicationId          | The Id of the Stactize Application the event is occurring for                                                                       | All    |
+|OperationId            | A unique Id of the operation that is initiated                                                                                      | All    |
+|TenantId               | The Id of the tenant that initiated the operation. This is equivalent to the Azure Tenant Id or the AWS Account Id                  | All    |
+|SubscriptionId         | The Id of the subscription the action is taking place for                                                                           | All    |
+|Event                  | The event that is taking place                                                                                                      | All    |
+|UserFields             | Data the user entered when completing the signup form. These fields are configured in the Stactize portal                           | All    |
+|ActionDetails          | Additional details about the current action that is taking place                                                                    | All    |
+|PlanId                 | The Id of the plan the user is signing up for. Only appears for Azure subscriptions                                                 | Azure  |
+|ProductCode            | The Id of the product the user is subscribed to. Only appears for AWS subscriptions                                                 | AWS    |
+|OfferIdentifier        | The Id of the private offer the user is subscribed to. Only appears for AWS subscriptions. Null if not a private offer subscription | AWS    |
+|Entitlements           | List of AWS entitlements applied to the subscription                                                                                | AWS    |
+|Items                  | List of Stripe products purchased for the subscription                                                                              | Stripe | 
+|CustomStripeFields     | List of Stripe fields filled in by user on Stripe checkout (Optional)                                                               | Stripe |
 
 ## Egress Queue Data
 Stactize requires an orchestrator to respond to all messages sent to the Ingress queue by replying with formatted messages sent to the Egress queue. 
