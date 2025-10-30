@@ -1,8 +1,8 @@
-[1. Home](Home)
+### [1. Home](Home)
 
-[2. Marketplaces](Marketplaces)
+### [2. Marketplaces](Marketplaces)
 
-[3. Durable Function Orchestrator Example](DurableFunctionOrchestratorExample)
+### [3. Durable Function Orchestrator Example](DurableFunctionOrchestratorExample)
 
-[4. Multi-Marketplace Orchestrator Example](MultiMarketplaceFunctionOrchestrator)
+### [4. Multi-Marketplace Orchestrator Example](MultiMarketplaceFunctionOrchestrator)
 
