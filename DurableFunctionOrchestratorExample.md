@@ -7,10 +7,10 @@ The Durable Function Orchestrator is designed around Azure Durable Functions, wh
 ## 1. Prerequisites
 In order to build and test the Durable Function Orchestrator Example, you must have the following software installed:
 
- 1. NET 8 SDK
+ 1. NET 10 SDK
  2. Azure Functions Core Tools
 
-Visual Studio Code and Visual Studio 2022 support development for .NET 8 Durable Functions. You can see [Microsoft's Guide on creating a durable function](https://docs.azure.cn/en-us/azure-functions/durable/durable-functions-isolated-create-first-csharp?pivots=code-editor-vscode) for more information.
+Visual Studio Code and Visual Studio 2022 support development for .NET 10 Durable Functions. You can see [Microsoft's Guide on creating a durable function](https://docs.azure.cn/en-us/azure-functions/durable/durable-functions-isolated-create-first-csharp?pivots=code-editor-vscode) for more information.
 
 ---
 
