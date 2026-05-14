@@ -1,7 +1,6 @@
 # Introduction
 
-This repository contains example implementations of orchestrators that will consume messages from Stactize and send a response back.
-At the moment, the only orchestrator example that has been created is the Durable Function Orchestrator example. 
+This repository contains example implementations of orchestrators that will consume messages from Stactize and send a response back. 
 
 ## What is an Orchestrator?
 An orchestrator is required to receive these messages, take any action required to fulfil the Event (such as updating a configuration or spinning up a new resource), and finally respond to Stactize via a service bus message posted to the Egress queue.
@@ -18,26 +17,44 @@ Stactize will enqueue messages to your Ingress queue whenever a subscriber takes
 An orchestrator can be any application that can receive and send messages via the AMQP 1.0 protocol. Connections can be achieved using [supported client libraries](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview#client-libraries) that exist for multiple languages, using [direct integrations](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-messaging-overview#integration) with Microsoft and Azure-native services or using the [Service Bus SDK](https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-samples), which is also available for multiple platforms.  
 
 ```mermaid
-architecture-beta
-    service azureMarketplace(internet)[Azure Marketplace]
-    service awsMarketplace(internet)[AWS Marketplace]
-
-    service stactize(internet)[Stactize]
-
-    group servicebus[ServiceBus]
-
-    service ingressQueue(server)[Ingress Queue] in servicebus
-    service egressQueue(server)[Egress Queue] in servicebus
-
-    service orchestrator(server)[Orchestrator]
-
-    azureMarketplace:R <--> L:stactize
-    awsMarketplace:R <--> T:stactize
-
-    stactize:R --> L:ingressQueue
-    ingressQueue:R --> L:orchestrator
-    egressQueue:L --> B:stactize
-    egressQueue:R <-- T:orchestrator
+ flowchart LR
+     subgraph Marketplaces
+         azure[Azure Marketplace]
+         aws[AWS Marketplace]
+         google[Google Marketplace]
+         stripe["Stripe"]
+     end
+ 
+     stactize[Stactize]
+ 
+     subgraph ServiceBus
+         ingress[Ingress Queue]
+         egress[Egress Queue]
+     end
+ 
+     orchestrator[Orchestrator]
+ 
+     azure <--> stactize
+     aws <--> stactize
+     google <--> stactize
+     stripe <--> stactize
+     stactize --> ingress
+     ingress --> orchestrator
+     orchestrator --> egress
+     egress --> stactize
+ 
+     classDef marketplace fill:#0078d4,stroke:#005a9e,color:#fff
+     classDef hub fill:#7b2d8b,stroke:#5a1f66,color:#fff
+     classDef queue fill:#e8a400,stroke:#b87d00,color:#000
+     classDef orch fill:#107c10,stroke:#0a5a0a,color:#fff
+ 
+     class azure,aws,stripe,google marketplace
+     class stactize hub
+     class ingress,egress queue
+     class orchestrator orch
+ 
+     style Marketplaces fill:#dbeafe,stroke:#0078d4,color:#000
+     style ServiceBus fill:#fef3c7,stroke:#e8a400,color:#000
 ```
 
 ## Emails sent 
@@ -58,20 +75,22 @@ The data sent to the Ingress queue is a JSON formatted string. In the examples, 
 
 |Field Name             | Description | Applicable Marketplaces |
 | --                    | --          |--                       |
-|OriginatingMarketplace | Identifier for the marketplace which initiated the action                                                                           | All    |
-|ApplicationId          | The Id of the Stactize Application the event is occurring for                                                                       | All    |
-|OperationId            | A unique Id of the operation that is initiated                                                                                      | All    |
-|TenantId               | The Id of the tenant that initiated the operation. This is equivalent to the Azure Tenant Id or the AWS Account Id                  | All    |
-|SubscriptionId         | The Id of the subscription the action is taking place for                                                                           | All    |
-|Event                  | The event that is taking place                                                                                                      | All    |
-|UserFields             | Data the user entered when completing the signup form. These fields are configured in the Stactize portal                           | All    |
-|ActionDetails          | Additional details about the current action that is taking place                                                                    | All    |
-|PlanId                 | The Id of the plan the user is signing up for. Only appears for Azure subscriptions                                                 | Azure  |
-|ProductCode            | The Id of the product the user is subscribed to. Only appears for AWS subscriptions                                                 | AWS    |
-|OfferIdentifier        | The Id of the private offer the user is subscribed to. Only appears for AWS subscriptions. Null if not a private offer subscription | AWS    |
-|Entitlements           | List of AWS entitlements applied to the subscription                                                                                | AWS    |
-|Items                  | List of Stripe products purchased for the subscription                                                                              | Stripe | 
-|CustomStripeFields     | List of Stripe fields filled in by user on Stripe checkout (Optional)                                                               | Stripe |
+|OriginatingMarketplace | Identifier for the marketplace which initiated the action                                                                           | All             |
+|ApplicationId          | The Id of the Stactize Application the event is occurring for                                                                       | All             |
+|OperationId            | A unique Id of the operation that is initiated                                                                                      | All             |
+|TenantId               | The Id of the tenant that initiated the operation. This is equivalent to the Azure Tenant Id, AWS Account Id or Google Account Id   | All             |
+|SubscriptionId         | The Id of the subscription the action is taking place for                                                                           | All             |
+|Event                  | The event that is taking place                                                                                                      | All             |
+|UserFields             | Data the user entered when completing the signup form. These fields are configured in the Stactize portal                           | All             |
+|ActionDetails          | Additional details about the current action that is taking place                                                                    | All             |
+|PlanId                 | The Id of the plan the user is signing up for. Only appears for Azure & Google subscriptions                                        | Azure, Google   |
+|ProductCode            | The Id of the product the user is subscribed to. Only appears for AWS subscriptions                                                 | AWS             |
+|OfferIdentifier        | The Id of the private offer the user is subscribed to. Only appears for AWS subscriptions. Null if not a private offer subscription | AWS             |
+|Entitlements           | List of AWS entitlements applied to the subscription                                                                                | AWS             |
+|Items                  | List of Stripe products purchased for the subscription                                                                              | Stripe          | 
+|CustomStripeFields     | List of Stripe fields filled in by user on Stripe checkout (Optional)                                                               | Stripe          |
+|ProductId              | The Id of the product that is listed on the Marketplace. Only appears for Google subscriptions                                      | Google          | 
+|OrderId                | The Id of the order that was placed for the subscription. Only applies to Google subscriptions                                      | Google          |
 
 ## Egress Queue Data
 Stactize requires an orchestrator to respond to all messages sent to the Ingress queue by replying with formatted messages sent to the Egress queue. 
@@ -91,7 +110,7 @@ This is called an `Orchestration Result Model` and is compiled from values recei
 # Example Orchestrators
 This repository contains example orchestrators:
 1. [Durable Function Orchestrator Example (Azure)](DurableFunctionOrchestratorExample)
-2. [Multi-Marketplace Orchestrator Example (Azure, AWS and Stripe)](MultiMarketplaceFunctionOrchestrator)
+2. [Multi-Marketplace Orchestrator Example (Azure, AWS, Stripe and Google)](MultiMarketplaceFunctionOrchestrator)
 
 
 ## Testing your orchestrator
@@ -103,9 +122,10 @@ Stactize does not currently support enqueueing test messages. To test your orche
 
 Run the app locally and use a tool such as [Service Bus Explorer](https://github.com/paolosalvatori/ServiceBusExplorer) to manually add test messages to the queue.
 You can find examples of JSON payloads to use at: 
-- [Azure Examples](../Marketplaces#example-azure-events)
-- [AWS Examples](../Marketplaces#example-aws-events)
-- [Stripe Examples](../Marketplaces#example-stripe-events)
+- [Azure Examples](Marketplaces#example-azure-events)
+- [AWS Examples](Marketplaces#example-aws-events)
+- [Stripe Examples](Marketplaces#example-stripe-events)
+- [Google Examples](Marketplaces#example-google-events)
 
 ### End-to-end Testing
 
