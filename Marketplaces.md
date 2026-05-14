@@ -4,6 +4,7 @@ Stactize currently supports the following marketplaces:
 1. [Azure](#azure)
 2. [AWS](#aws)
 3. [Stripe](#stripe)
+4. [Google](#google)
 
 # Azure
 
@@ -234,7 +235,7 @@ if (OrchestrationActionModel.ActionDetails.ContainsKey("NewQuantity"))
   "OperationId": "a1a644f5-efdf-43f3-b98e-01c5b55a6a98",
   "TenantId": "bd622fe3-ea28-42e9-ad12-56b5be8536c1", 
   "SubscriptionId": "7d8e2ac6-80ce-4568-8063-a862081701e1",
-  "Event": "Suspend",
+  "Event": "Reinstate",
   "UserFields": [
     {
       "Name": "FirstName",
@@ -501,7 +502,7 @@ The reason will appear in the `SuspendReason` action detail.
       "Id": "si_TJkkECVTvkVJ3G",
       "PriceId": "price_1SASI9IL7JxjXFq5OKzkinPm",
       "ProductId": "prod_T6fdy41953xSnT",
-      "ProductName": "Stactize Test - Premium",
+      "ProductName": "Stactize Example - Premium",
       "Quantity": 2
     }
   ],
@@ -548,7 +549,7 @@ The reason will appear in the `SuspendReason` action detail.
       "Id": "si_TJkkECVTvkVJ3G",
       "PriceId": "price_1SASI9IL7JxjXFq5OKzkinPm",
       "ProductId": "prod_T6fdy41953xSnT",
-      "ProductName": "Stactize Test - Premium",
+      "ProductName": "Stactize Example - Premium",
       "Quantity": 5
     }
   ],
@@ -600,7 +601,7 @@ By default, a Stripe subscription will become `Paused` when a free trial period 
       "Id": "si_TJkkECVTvkVJ3G",
       "PriceId": "price_1SASI9IL7JxjXFq5OKzkinPm",
       "ProductId": "prod_T6fdy41953xSnT",
-      "ProductName": "Stactize Test - Premium",
+      "ProductName": "Stactize Example - Premium",
       "Quantity": 2
     }
   ],
@@ -648,7 +649,7 @@ By default, a Stripe subscription will become `Paused` when a free trial period 
       "Id": "si_TK9RqTuyKnNZTf",
       "PriceId": "price_1SASI9IL7JxjXFq5OKzkinPm",
       "ProductId": "prod_T6fdy41953xSnT",
-      "ProductName": "Stactize Test - Premium",
+      "ProductName": "Stactize Example - Premium",
       "Quantity": 1
     }
   ],
@@ -695,7 +696,7 @@ Stripe subscriptions will be reinstated after the payment retry is successful. S
       "Id": "si_TK9RqTuyKnNZTf",
       "PriceId": "price_1SASI9IL7JxjXFq5OKzkinPm",
       "ProductId": "prod_T6fdy41953xSnT",
-      "ProductName": "Stactize Test - Premium",
+      "ProductName": "Stactize Example - Premium",
       "Quantity": 1
     }
   ],
@@ -741,7 +742,7 @@ Stripe subscriptions will be reinstated after the payment retry is successful. S
       "Id": "si_TJkkECVTvkVJ3G",
       "PriceId": "price_1SASI9IL7JxjXFq5OKzkinPm",
       "ProductId": "prod_T6fdy41953xSnT",
-      "ProductName": "Stactize Test - Premium",
+      "ProductName": "Stactize Example - Premium",
       "Quantity": 5
     }
   ],
@@ -771,6 +772,172 @@ Stripe subscriptions will be reinstated after the payment retry is successful. S
     {
       "Name": "Email",
       "Value": "signup@email.com"
+    }
+  ],
+  "ActionDetails": null
+}
+```
+
+# Google
+
+#### End-to-end Testing Prerequisites
+
+1. A SaaS product set up in the Google Cloud Marketplace Producer Portal with Full Preview available
+2. A SaaS application set up in Stactize with Google Cloud Marketplace enabled
+3. Your Stactize application linked to a Google product on the Stactize Application Overview page
+
+>Note:
+>Google should provide a test billing account while the product is in Preview. This can be used to simulate purchases, and does not incur a charge. This test billing account can only be used to purchase a single entitlement for a respective product.
+
+### Notes
+- Google has no concept of suspend and reinstate, so these events will not need to be implemented.
+
+- Google Cloud Marketplace links customers to publishers via an account resource, not individual subscriptions. When a customer makes their first purchase from you on Google Cloud Marketplace, they are prompted to complete your product's sign-up form. The user fields submitted are stored against the customer's Google account and reused for all subsequent purchases from your publisher account.
+
+- Because the user fields are tied to the customer's account rather than a specific subscription, the user fields on a subscription may not match the fields configured for that application if the customer's first purchase was for a different product.
+
+- The `TenantId` field stores the customer's Google Account ID in the format: `providers/{provider}/accounts/{account}`.
+
+- The `OrderId` is the entitlement identifier, which corresponds to the `SubscriptionId`.
+
+- Plan changes in Google are not applied immediately. When a user requests a plan change, the change will only take effect at the end of the current billing interval, at which point an `Update` event will be sent to the orchestrator.
+
+- Google has an `ACCOUNT_DELETED` event that is raised when a customer requests the removal of their information from Google Cloud Marketplace. This event is typically received approximately 60 days after the customer makes the request. When Stactize processes this event, the user fields for all subscriptions belonging to that customer's Google account will be cleared, and you will be notified by email.
+
+### Google Action Details
+Each action type can come with more information that is specific to the action. This is stored as a dictionary of Key/Value strings in the `ActionDetails` property of the `OrchestrationActionModel`. If there are no action details, this property will be `null`.
+
+
+#### Create Action Details
+When handling the Create action, the following key will appear in the `ActionDetails` dictionary:
+- `BillingTerm` - A string describing how often the subscription is renewed. Examples: `P1M` = Monthly, `P1Y` = Yearly, `P2Y` = Every 2 Years. If the subscription has no periodic billing, this value will be `N/A`.
+
+*Example:*
+```
+"ActionDetails":
+{
+    "BillingTerm": "P1M"
+}
+```
+
+#### Update Action Details
+When handling the Update action, the following key could appear in the `ActionDetails` dictionary:
+- `NewOfferDuration` - A string describing the new billing period following the plan change. Examples: `P1M` = Monthly, `P1Y` = Yearly, `P2Y` = Every 2 Years. This key _will not appear_ in the dictionary if the new plan has no periodic billing.
+
+*Example:*
+```
+"ActionDetails":
+{
+    "NewOfferDuration": "P1Y"
+}
+```
+
+## Example Google Events
+
+### Create
+
+```json
+{
+  "OriginatingMarketplace": "Google",
+  "ApplicationId": "b48463a8-1811-4c23-9f75-a6825c29f71c",
+  "OperationId": "a1a644f5-efdf-43f3-b98e-01c5b55a6a98",
+  "TenantId": "providers/example-provider/accounts/163213048944",
+  "SubscriptionId": "d1281713-22a9-4a1d-9cc6-0ce1403b864c",
+  "Event": "Create",
+  "ProductId": "product-example.endpoints.project-example.cloud.goog",
+  "PlanId": "plan-monthly",
+  "OrderId": "d1281713-22a9-4a1d-9cc6-0ce1403b864c",
+  "UserFields": [
+    {
+      "Name": "FirstName",
+      "Value": "Marcus"
+    },
+    {
+      "Name": "LastName",
+      "Value": "Valerius"
+    },
+    {
+      "Name": "Email",
+      "Value": "signup@email.com"
+    },
+    {
+      "Name": "PreferredContactEmail",
+      "Value": ""
+    }
+  ],
+  "ActionDetails": {
+    "BillingTerm": "P1M"
+  }
+}
+```
+
+### Update
+Update events will only occur once a plan change takes effect at the end of the current billing interval.
+
+```json
+{
+  "OriginatingMarketplace": "Google",
+  "ApplicationId": "b48463a8-1811-4c23-9f75-a6825c29f71c",
+  "OperationId": "a1a644f5-efdf-43f3-b98e-01c5b55a6a98",
+  "TenantId": "providers/example-provider/accounts/163213048944",
+  "SubscriptionId": "d1281713-22a9-4a1d-9cc6-0ce1403b864c",
+  "Event": "Update",
+  "ProductId": "product-example.endpoints.project-example.cloud.goog",
+  "PlanId": "plan-yearly",
+  "OrderId": "d1281713-22a9-4a1d-9cc6-0ce1403b864c",
+  "UserFields": [
+    {
+      "Name": "FirstName",
+      "Value": "Marcus"
+    },
+    {
+      "Name": "LastName",
+      "Value": "Valerius"
+    },
+    {
+      "Name": "Email",
+      "Value": "signup@email.com"
+    },
+    {
+      "Name": "PreferredContactEmail",
+      "Value": ""
+    }
+  ],
+  "ActionDetails": {
+    "NewOfferDuration": "P1Y"
+  }
+}
+```
+
+### Delete
+
+```json
+{
+  "OriginatingMarketplace": "Google",
+  "ApplicationId": "b48463a8-1811-4c23-9f75-a6825c29f71c",
+  "OperationId": "a1a644f5-efdf-43f3-b98e-01c5b55a6a98",
+  "TenantId": "providers/example-provider/accounts/163213048944",
+  "SubscriptionId": "d1281713-22a9-4a1d-9cc6-0ce1403b864c",
+  "Event": "Delete",
+  "ProductId": "product-example.endpoints.project-example.cloud.goog",
+  "PlanId": "free-plan",
+  "OrderId": "d1281713-22a9-4a1d-9cc6-0ce1403b864c",
+  "UserFields": [
+    {
+      "Name": "FirstName",
+      "Value": "Marcus"
+    },
+    {
+      "Name": "LastName",
+      "Value": "Valerius"
+    },
+    {
+      "Name": "Email",
+      "Value": "signup@email.com"
+    },
+    {
+      "Name": "PreferredContactEmail",
+      "Value": ""
     }
   ],
   "ActionDetails": null
