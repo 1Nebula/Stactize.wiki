@@ -22,6 +22,12 @@ subgraph AWS
     AwsUpdate
     AwsDelete
 end
+subgraph Google
+    direction LR
+    GoogleCreate
+    GoogleUpdate
+    GoogleDelete
+end
 subgraph Azure
     direction LR
     AzureCreate
@@ -39,6 +45,7 @@ subgraph Stripe
     StripeDelete
 end
 RunOrchestrator --Aws--> AWS --> Respond
+RunOrchestrator --Google--> Google--> Respond
 RunOrchestrator --Azure--> Azure --> Respond
 RunOrchestrator --Stripe--> Stripe --> Respond
 
@@ -52,6 +59,7 @@ For examples of messages, see the example actions:
 - [Example Azure Actions](Marketplaces#example-azure-events)
 - [Example AWS Actions](Marketplaces#example-aws-events)
 - [Example Stripe Actions](Marketplaces#example-stripe-events)
+- [Example Google Actions](Marketplaces#example-google-events)
 
 The example contains a `OrchestrationActionModelConverter` class that is registered as a default JSON converter in the `Program.cs`. This uses the discriminator to deserialize the abstract `OrchestrationActionBaseModel` into a concrete marketplace-specific class (i.e. `AzureOrchestrationActionModel` or `AwsOrchestrationActionModel`, etc.).
 
@@ -69,6 +77,10 @@ Azure/
 ├─ AzureSuspendFunction.cs
 ├─ AzureReinstateFunction.cs
 ├─ AzureDeleteFunction.cs
+Google/
+├─ GoogleCreateFunction.cs
+├─ GoogleUpdateFunction.cs
+├─ GoogleDeleteFunction.cs
 Stripe/
 ├─ StripeCreateFunction.cs
 ├─ StripeUpdateFunction.cs
