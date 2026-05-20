@@ -20,6 +20,8 @@ Additional details will appear in the `ActionDetails`, depending on the event.
 
 > Note:  For Azure offers, we recommend creating a zero-cost private plan that is only visible to members of your company for testing purposes.
 
+> You will not be charged for the subscription if you cancel it before 24 hours for a monthly billed plan or 14 days for a yearly billed plan.
+
 ### Azure Action Details
 Each action type can come with more information that is specific to the action. This is stored as a dictionary of Key/Value strings in the `ActionDetails` property of the `OrchestrationActionModel`. If there are no actions, this property will be `null`.
 
